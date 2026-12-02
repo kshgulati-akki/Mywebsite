@@ -29,6 +29,7 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
 .cell.hol{background:var(--amber);color:#fff;text-decoration:none}
 .cell.strike{background:var(--red);color:#fff;animation:shake .5s 2}
 .cell.bandh{background:#8a4fe0;color:#fff;animation:shake .5s 2}
+.cell.flag{background:var(--green);color:#fff}.cell.flag i{color:#fff;font-size:12px}.cell.extra{opacity:.28}
 .cell.keep{background:var(--blue);color:#fff}.cell.keep i{color:#cfe0ff}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .cap{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.12;min-height:130px;transition:opacity .35s}
@@ -48,9 +49,9 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
 </head>
 <body>
 <div id="stage">
-  <div class="eyebrow">EVERY SALES PERSON KNOWS THIS MONTH</div>
+  <div class="eyebrow">CLOSING THE MONTH · SALES</div>
   <div class="top">
-    <div class="big"><span id="n">30</span><small>days to sell</small></div>
+    <div class="big"><span id="n">30</span><small id="lbl">day</small></div>
     <div class="chips" id="chips"></div>
   </div>
   <div class="win"><div class="months" id="months"></div></div>
@@ -58,11 +59,11 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
   <div class="bar"><div class="l"><span>MONTH TARGET</span><span id="pct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
   <div class="foot">Example month. Dates and progress are illustrative.</div>
   <div class="end" id="end">
-    <div class="eyebrow" style="color:#cfe0ff">THINK ABOUT IT</div>
-    <h2>What if every month felt like the strike month?</h2>
-    <p>The urgency was never the problem. It just only shows up when the calendar forces it.</p>
-    <div class="pill">What’s the shortest month you still closed?</div>
-    <p style="font-size:16px;opacity:.75">Tell me in the comments 👇</p>
+    <div class="eyebrow" style="color:#cfe0ff">THE CALENDAR SAYS 30</div>
+    <h2>You’ve already proven you can do it in 24.</h2>
+    <p>Next month, don’t wait for a strike to find your way.</p>
+    <div class="pill">Pick your 24th.</div>
+    <p style="font-size:16px;opacity:.8">What’s the earliest you’ve ever closed a month? 👇</p>
   </div>
 </div>
 
@@ -78,38 +79,48 @@ function month(y,m){
   for(let i=1;i<=len;i++)h+=`<div class="cell" data-d="${i}"><b>${i}</b><i></i></div>`;
   d.innerHTML=h+"</div>"; return d;
 }
-const M=$("#months"); M.append(month(2026,10),month(2027,1),month(2027,3));
+const M=$("#months"); M.append(month(2027,3),month(2026,10));
 const blk=i=>M.children[i], cell=(i,d)=>blk(i).querySelector(`[data-d="${d}"]`);
 let run=0;
 function cap(h){const c=$("#cap");c.style.opacity=0;setTimeout(()=>{c.innerHTML=h;c.style.opacity=1},300)}
 function chip(t,c){const e=document.createElement("div");e.className="chip";e.style.background=c;e.textContent=t;$("#chips").append(e)}
-function count(to){const el=$("#n"),from=+el.textContent,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/500);el.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)}
-function bar(to,ms){const f=$("#fill");f.style.transition="width "+ms+"ms cubic-bezier(.3,0,.2,1)";f.style.width=to+"%";const from=parseInt($("#pct").textContent)||0,t0=performance.now();(function g(t){const p=Math.min(1,(t-t0)/ms);$("#pct").textContent=Math.round(from+(to-from)*p)+"%";if(p<1)requestAnimationFrame(g)})(t0)}
+function setPct(p){const f=$("#fill");f.style.transition="width .15s linear";f.style.width=p+"%";$("#pct").textContent=Math.round(p)+"%"}
 function scrollTo(i){M.style.transition="transform 2s cubic-bezier(.65,0,.25,1)";M.style.transform=`translateY(${-430*i}px)`}
+function curve(d,close){const k=d/close; return k<=.67? k/.67*55 : 55+(k-.67)/.33*45}
+async function walk(i,close,blocked,ms,ok){
+  for(let d=1;d<=close;d++){
+    const c=cell(i,d); if(!blocked.includes(d)){c.className="cell keep"}
+    $("#n").textContent=d; setPct(Math.min(100,curve(d,close)));
+    await sleep(ms); if(!ok())return false;
+  }
+  const c=cell(i,close); c.className="cell flag"; c.querySelector("i").textContent="✔"; setPct(100);
+  for(let d=close+1;d<=30;d++){cell(i,d).classList.add("extra");}
+  return true;
+}
 async function play(){
   const me=++run, ok=()=>me===run;
   document.querySelectorAll(".cell[data-d]").forEach(c=>{c.className="cell";c.style.opacity="";c.querySelector("i").textContent=""});
   $("#chips").innerHTML=""; $("#end").classList.remove("show"); $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
-  $("#n").textContent=30; $("#n").style.color=""; M.style.transition="none"; M.style.transform="translateY(0)";
-  // 1 hook
-  cap("A <em>4-day bank strike.</em> 2 holidays."); await sleep(2200); if(!ok())return;
-  chip("4-day bank strike","#e5383b");
-  for(const d of [16,17,18,19]){cell(0,d).classList.add("strike");await sleep(380)} count(26); await sleep(900);
-  chip("2 holidays","#f5a524"); for(const d of [9,24]){cell(0,d).classList.add("hol");await sleep(380)} count(24); $("#n").style.color="var(--red)";
-  cap("Only <mark>24 days</mark> left."); await sleep(2200); if(!ok())return;
-  cap("And still… <em>month closed at 100%.</em>"); bar(100,3200); await sleep(4400); if(!ok())return;
-  // 2 february
-  $("#chips").innerHTML=""; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%"; $("#n").style.color=""; $("#n").textContent=28;
-  scrollTo(1); cap("February. 28 days."); await sleep(2400); if(!ok())return;
-  chip("8 weekend days off","#6b7694");
-  for(let d=1;d<=28;d++){const w=(d-1)%7; if(w===5||w===6){cell(1,d).classList.add("gone");await sleep(150)}} count(20); $("#n").style.color="var(--red)";
-  cap("<mark>20 working days.</mark> Still closed."); bar(100,2600); await sleep(4200); if(!ok())return;
-  // 3 normal month
-  $("#chips").innerHTML=""; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%"; $("#n").style.color=""; $("#n").textContent=30;
-  scrollTo(2); cap("Now a normal month. <em>30 days. Banks open.</em>"); await sleep(3000); if(!ok())return;
-  cap("Nothing blocking us. So why is it <mark>never this easy</mark> to close?"); bar(55,4200); await sleep(4800); if(!ok())return;
-  cap("Same team. Same market. <em>Same us.</em>"); await sleep(3200); if(!ok())return;
-  $("#end").classList.add("show"); await sleep(5500);
+  $("#n").textContent=1; $("#n").style.color=""; $("#lbl").textContent="day"; M.style.transition="none"; M.style.transform="translateY(0)";
+  // 1 normal month closes on 30
+  cap("Most months, we close on the <em>30th.</em>"); await sleep(2200); if(!ok())return;
+  if(!await walk(0,30,[],120,ok))return;
+  $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 30th","#12a150");
+  cap("Normal month. <mark>Closed on the 30th.</mark>"); await sleep(2800); if(!ok())return;
+  // 2 strike month closes on 24
+  $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=1; $("#lbl").textContent="day"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
+  scrollTo(1); cap("Then comes the month with a <em>bank strike.</em>"); await sleep(2600); if(!ok())return;
+  chip("4-day bank strike","#e5383b"); chip("2 holidays","#f5a524");
+  const blocked=[9,11,16,17,18,19];
+  for(const d of [16,17,18,19]){cell(1,d).classList.add("strike");await sleep(300)}
+  for(const d of [9,11]){cell(1,d).classList.add("hol");await sleep(300)}
+  cap("Fewer days. More pressure. <em>Somehow…</em>"); await sleep(1600); if(!ok())return;
+  if(!await walk(1,24,blocked,170,ok))return;
+  $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 24th","#12a150");
+  cap("<mark>Closed on the 24th.</mark>"); await sleep(3200); if(!ok())return;
+  cap("Same team. Same market. <em>6 days earlier.</em>"); await sleep(3200); if(!ok())return;
+  cap("We were never short of days. We were <mark>bound by 30.</mark>"); await sleep(3800); if(!ok())return;
+  $("#end").classList.add("show"); await sleep(6000);
   window.__done=true;
 }
 document.addEventListener("click",()=>play());

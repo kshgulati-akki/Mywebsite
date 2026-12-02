@@ -59,18 +59,18 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
   <div class="bar"><div class="l"><span>MONTH TARGET</span><span id="pct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
   <div class="foot">Example month. Dates and progress are illustrative.</div>
   <div class="end show" id="hook" style="background:#0f1b3d">
-    <div class="eyebrow" style="color:#9db4ff">HAVE YOU EVER…</div>
-    <h2 style="font-size:40px">Finished a target faster only because something forced you to?</h2>
-    <p>A gazelle doesn’t run fast by choice.<br><b>The lion decides the speed.</b></p>
+    <div class="eyebrow" style="color:#9db4ff">SALES TEAMS, LISTEN</div>
+    <h2 style="font-size:46px">Nobody told the gazelle the month had 30 days.</h2>
+    <p>It runs when the lion shows up.<br><b>The lion decides the speed.</b></p>
   </div>
   <div class="end" id="end">
     <div class="eyebrow" style="color:#cfe0ff">THE TRUTH</div>
-    <h2>You never needed 30 days. You needed a lion.</h2>
-    <p>Gazelles run because they have to. You can run on purpose.</p>
+    <h2>You never needed 30 days. You needed a reason to run.</h2>
+    <p>So stop waiting for the lion.</p>
   </div>
   <div class="end" id="end2">
-    <div class="eyebrow" style="color:#cfe0ff">CREATE YOUR OWN LION</div>
-    <h2 style="font-size:38px">Set your own deadline. Pick the 25th.</h2>
+    <div class="eyebrow" style="color:#cfe0ff">BE YOUR OWN LION</div>
+    <h2 style="font-size:38px">Pick your 25th. Say it out loud. Chase it.</h2>
     <p>✔ Set your finish line 5 days early.</p>
     <p>✔ Divide your target by those 25 days.</p>
     <p>✔ Use the last 5 days as buffer, not as the plan.</p>
@@ -115,7 +115,7 @@ async function play(){
   $("#chips").innerHTML=""; $("#end").classList.remove("show"); $("#end2").classList.remove("show"); $("#hook").classList.add("show");
   $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
   $("#n").textContent=1; $("#n").style.color=""; $("#lbl").textContent="day"; M.style.transition="none"; M.style.transform="translateY(0)";
-  cap("Most months, we close on the <em>30th.</em>");
+  cap("Every sales month, we say we have <em>30 days.</em>");
   await sleep(4200); if(!ok())return;
   $("#hook").classList.remove("show"); await sleep(900); if(!ok())return;
   if(!await walk(0,30,[],38,ok))return;
@@ -123,13 +123,13 @@ async function play(){
   await sleep(1200); if(!ok())return;
   $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=1; $("#lbl").textContent="day"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
   M.style.transition="transform 1.1s cubic-bezier(.65,0,.25,1)"; M.style.transform="translateY(-430px)";
-  cap("Then a month where a <em>bank strike</em> hits the last 5 days."); await sleep(1500); if(!ok())return;
+  cap("Then the <em>bank strike</em> comes. The last week disappears."); await sleep(1600); if(!ok())return;
   chip("5-day bank strike","#e5383b");
   for(const d of [26,27,28,29,30]){cell(1,d).classList.add("strike");await sleep(170)}
   await sleep(300);
   if(!await walk(1,25,[],42,ok))return;
   $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 25th","#12a150");
-  cap("<mark>Closed on the 25th.</mark> The lion was the strike."); await sleep(2700); if(!ok())return;
+  cap("And suddenly… <mark>we close on the 25th.</mark> Same team. Same market. Same you."); await sleep(3200); if(!ok())return;
   $("#end").classList.add("show"); await sleep(3800); if(!ok())return;
   $("#end").classList.remove("show"); $("#end2").classList.add("show"); await sleep(6500);
   window.__done=true;

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=540, initial-scale=1">
+<title>Your Own Calendar</title>
+<style>
+:root{--bg:#dfe7fb;--ink:#0f1b3d;--muted:#6b7694;--blue:#1f4fe0;--soft:#e6ecff;--red:#e5383b;--amber:#f5a524;--green:#12a150;--orange:#f0532d}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+#stage{width:540px;height:960px;margin:0 auto;padding:36px 22px 24px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.big{font-size:84px;font-weight:900;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;transition:color .4s}
+.big small{font-size:18px;font-weight:700;letter-spacing:0;color:var(--muted);margin-left:8px}
+.chips{display:flex;flex-direction:column;gap:5px;align-items:flex-end;min-height:84px}
+.chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;color:#fff;animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.win{background:#fff;border-radius:18px;height:430px;overflow:hidden;box-shadow:0 8px 24px rgba(31,79,224,.12);position:relative}
+.months{transition:transform 2.2s cubic-bezier(.65,0,.25,1)}
+.month{height:430px;padding:14px 14px 10px}
+.month h3{font-size:13px;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+.cell{height:54px;border-radius:9px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:16px;transition:all .45s;position:relative}
+.cell i{font-style:normal;font-size:10px;font-weight:800;color:var(--blue);height:11px}
+.cell.empty{background:none}
+.cell.gone{background:#eef0f6;color:#b4bbd0;text-decoration:line-through}
+.cell.hol{background:var(--amber);color:#fff;text-decoration:none}
+.cell.strike{background:var(--red);color:#fff;animation:shake .5s 2}
+.cell.bandh{background:#8a4fe0;color:#fff;animation:shake .5s 2}
+.cell.flag{background:var(--green);color:#fff}.cell.flag i{color:#fff;font-size:12px}.cell.extra{opacity:.28}.cell.strike.extra{opacity:1}
+.cell.keep{background:var(--blue);color:#fff}.cell.keep i{color:#cfe0ff}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.cap{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.12;min-height:130px;transition:opacity .35s}
+.cap mark{background:#c9d6ff;color:var(--ink);padding:0 5px;border-radius:5px}
+.cap em{font-style:normal;color:var(--orange)}
+.bar{background:#fff;border-radius:14px;padding:12px 14px}
+.bar .l{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin-bottom:7px}
+.track{height:18px;border-radius:99px;background:#e8ecf6;overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width 3.4s cubic-bezier(.3,0,.2,1)}
+.foot{font-size:11px;color:var(--muted);text-align:center}
+.end{position:absolute;inset:0;background:var(--blue);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:40px 30px;gap:18px;opacity:0;pointer-events:none;transition:opacity .6s}
+.end.show{opacity:1}
+.end h2{font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:900}
+.end p{font-size:20px;opacity:.92;line-height:1.3}
+.end .pill{display:inline-block;background:#fff;color:var(--blue);font-weight:900;padding:8px 14px;border-radius:10px;font-size:20px;width:max-content}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="eyebrow">CLOSING THE MONTH · SALES</div>
+  <div class="top">
+    <div class="big"><span id="n">30</span><small id="lbl">day</small></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="win"><div class="months" id="months"></div></div>
+  <div class="cap" id="cap"></div>
+  <div class="bar"><div class="l"><span>MONTH TARGET</span><span id="pct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+  <div class="foot">Example month. Dates and progress are illustrative.</div>
+  <div class="end show" id="hook" style="background:#0f1b3d">
+    <div class="eyebrow" style="color:#9db4ff">SAME TARGET. SAME TEAM.</div>
+    <h2 style="font-size:46px">Month 1: 25 selling days.<br>Month 2: 30 selling days.</h2>
+    <p>Which one did we close 100%?</p>
+  </div>
+  <div class="end" id="end">
+    <div class="eyebrow" style="color:#cfe0ff">THE ANSWER</div>
+    <h2>Both. 25 days was enough.</h2>
+    <p>The 30th was a habit, not a need.</p>
+  </div>
+  <div class="end" id="end2">
+    <div class="eyebrow" style="color:#cfe0ff">MAKE YOUR OWN CALENDAR</div>
+    <h2 style="font-size:38px">Plan on your real selling days. Not on 30.</h2>
+    <p>✔ Count the days you can really sell.</p>
+    <p>✔ Divide your target by those days.</p>
+    <p>✔ Finish on that plan, not on the last day.</p>
+    <p style="font-size:16px;opacity:.9;margin-top:6px">How many selling days does your month really have? 👇</p>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const z=new URLSearchParams(location.search).get('z'); if(z) document.documentElement.style.zoom=z;
+const MN=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+function month(y,m){
+  const d=document.createElement("div"); d.className="month";
+  const first=new Date(y,m,1).getDay(), len=new Date(y,m+1,0).getDate();
+  let h=`<h3>${MN[m]} ${y}</h3><div class="grid">`+"SMTWTFS".split("").map(x=>`<div class="dow">${x}</div>`).join("");
+  for(let i=0;i<first;i++)h+=`<div class="cell empty"></div>`;
+  for(let i=1;i<=len;i++)h+=`<div class="cell" data-d="${i}"><b>${i}</b><i></i></div>`;
+  d.innerHTML=h+"</div>"; return d;
+}
+const M=$("#months"); M.append(month(2026,8),month(2027,3));
+const blk=i=>M.children[i], cell=(i,d)=>blk(i).querySelector(`[data-d="${d}"]`);
+let run=0;
+function cap(h){const c=$("#cap");c.style.opacity=0;setTimeout(()=>{c.innerHTML=h;c.style.opacity=1},300)}
+function chip(t,c){const e=document.createElement("div");e.className="chip";e.style.background=c;e.textContent=t;$("#chips").append(e)}
+function setPct(p){const f=$("#fill");f.style.transition="width .15s linear";f.style.width=p+"%";$("#pct").textContent=Math.round(p)+"%"}
+function scrollTo(i){M.style.transition="transform 2s cubic-bezier(.65,0,.25,1)";M.style.transform=`translateY(${-430*i}px)`}
+function curve(d,close){const k=d/close; return k<=.67? k/.67*55 : 55+(k-.67)/.33*45}
+async function walk(i,close,blocked,ms,ok){
+  for(let d=1;d<=close;d++){
+    const c=cell(i,d); if(!blocked.includes(d)){c.className="cell keep"}
+    $("#n").textContent=d; setPct(Math.min(100,curve(d,close)));
+    await sleep(ms); if(!ok())return false;
+  }
+  const c=cell(i,close); c.className="cell flag"; c.querySelector("i").textContent="✔"; setPct(100);
+  for(let d=close+1;d<=30;d++){const x=cell(i,d); if(x)x.classList.add("extra");}
+  return true;
+}
+function reset(){ $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=0; $("#lbl").textContent="selling days"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%"; }
+function go(i){ M.style.transition="transform 1s cubic-bezier(.65,0,.25,1)"; M.style.transform=`translateY(${-430*i}px)`; }
+async function sell(i,total,hol,ms,ok){
+  let c=0;
+  for(let d=1;d<=30;d++){ if(hol.includes(d))continue; c++; cell(i,d).className="cell keep"; $("#n").textContent=c; setPct(c/total*100); await sleep(ms); if(!ok())return false; }
+  $("#n").style.color="var(--green)"; chip("100% closed","#12a150"); return true;
+}
+async function play(){
+  const me=++run, ok=()=>me===run;
+  document.querySelectorAll(".cell[data-d]").forEach(c=>{c.className="cell";c.style.opacity="";c.querySelector("i").textContent=""});
+  $("#end").classList.remove("show"); $("#end2").classList.remove("show"); $("#hook").classList.add("show"); reset();
+  M.style.transition="none"; M.style.transform="translateY(0)";
+  cap("<em>Month 1:</em> 5 bank holidays."); await sleep(3600); if(!ok())return;
+  $("#hook").classList.remove("show"); await sleep(700); if(!ok())return;
+  const hol=[7,10,15,17,21]; chip("5 bank holidays","#f5a524");
+  for(const d of hol){cell(0,d).classList.add("hol");await sleep(170)}
+  cap("Only <mark>25 selling days.</mark>"); await sleep(1100); if(!ok())return;
+  if(!await sell(0,25,hol,60,ok))return;
+  cap("Target done. <mark>100%.</mark>"); await sleep(1800); if(!ok())return;
+  reset(); go(1); cap("<em>Month 2:</em> a normal month. <mark>30 selling days.</mark>"); await sleep(1500); if(!ok())return;
+  if(!await sell(1,30,[],50,ok))return;
+  cap("Also 100%. But we used <em>every single day.</em>"); await sleep(2300); if(!ok())return;
+  $("#end").classList.add("show"); await sleep(3000); if(!ok())return;
+  $("#end").classList.remove("show"); $("#end2").classList.add("show"); await sleep(5800);
+  window.__done=true;
+}
+document.addEventListener("click",()=>play());
+play();
+</script>
+</body>
+</html>

@@ -29,7 +29,7 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
 .cell.hol{background:var(--amber);color:#fff;text-decoration:none}
 .cell.strike{background:var(--red);color:#fff;animation:shake .5s 2}
 .cell.bandh{background:#8a4fe0;color:#fff;animation:shake .5s 2}
-.cell.flag{background:var(--green);color:#fff}.cell.flag i{color:#fff;font-size:12px}.cell.extra{opacity:.28}
+.cell.flag{background:var(--green);color:#fff}.cell.flag i{color:#fff;font-size:12px}.cell.extra{opacity:.28}.cell.strike.extra{opacity:1}
 .cell.keep{background:var(--blue);color:#fff}.cell.keep i{color:#cfe0ff}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .cap{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.12;min-height:130px;transition:opacity .35s}
@@ -60,9 +60,9 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
   <div class="foot">Example month. Dates and progress are illustrative.</div>
   <div class="end" id="end">
     <div class="eyebrow" style="color:#cfe0ff">THE CALENDAR SAYS 30</div>
-    <h2>You’ve already proven you can do it in 24.</h2>
+    <h2>You’ve already proven you can do it in 25.</h2>
     <p>Next month, don’t wait for a strike to find your way.</p>
-    <div class="pill">Pick your 24th.</div>
+    <div class="pill">Pick your 25th.</div>
     <p style="font-size:16px;opacity:.8">What’s the earliest you’ve ever closed a month? 👇</p>
   </div>
 </div>
@@ -109,16 +109,14 @@ async function play(){
   cap("Normal month. <mark>Closed on the 30th.</mark>"); await sleep(2800); if(!ok())return;
   // 2 strike month closes on 24
   $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=1; $("#lbl").textContent="day"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
-  scrollTo(1); cap("Then comes the month with a <em>bank strike.</em>"); await sleep(2600); if(!ok())return;
-  chip("4-day bank strike","#e5383b"); chip("2 holidays","#f5a524");
-  const blocked=[9,11,16,17,18,19];
-  for(const d of [16,17,18,19]){cell(1,d).classList.add("strike");await sleep(300)}
-  for(const d of [9,11]){cell(1,d).classList.add("hol");await sleep(300)}
-  cap("Fewer days. More pressure. <em>Somehow…</em>"); await sleep(1600); if(!ok())return;
-  if(!await walk(1,24,blocked,170,ok))return;
-  $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 24th","#12a150");
-  cap("<mark>Closed on the 24th.</mark>"); await sleep(3200); if(!ok())return;
-  cap("Same team. Same market. <em>6 days earlier.</em>"); await sleep(3200); if(!ok())return;
+  scrollTo(1); cap("Then a month where the <em>bank strike</em> hits the last 5 days."); await sleep(2600); if(!ok())return;
+  chip("5-day bank strike","#e5383b"); chip("Last week of the month","#6b7694");
+  for(const d of [26,27,28,29,30]){cell(1,d).classList.add("strike");await sleep(380)}
+  cap("No month-end to fall back on. <em>Somehow…</em>"); await sleep(2000); if(!ok())return;
+  if(!await walk(1,25,[],160,ok))return;
+  $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 25th","#12a150");
+  cap("<mark>Closed on the 25th.</mark> Before the strike."); await sleep(3200); if(!ok())return;
+  cap("Same team. Same market. <em>5 days earlier.</em>"); await sleep(3200); if(!ok())return;
   cap("We were never short of days. We were <mark>bound by 30.</mark>"); await sleep(3800); if(!ok())return;
   $("#end").classList.add("show"); await sleep(6000);
   window.__done=true;

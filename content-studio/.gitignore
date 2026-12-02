@@ -1,0 +1,9 @@
+# Paid course material and large media stay on your machine, never in git
+01-source-material/*/raw-private/*
+!01-source-material/*/raw-private/.gitkeep
+*.mp4
+*.mov
+*.wav
+*.mp3
+04-assets/raw-clips/*
+!04-assets/raw-clips/.gitkeep

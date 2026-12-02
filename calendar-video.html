@@ -59,23 +59,22 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
   <div class="bar"><div class="l"><span>MONTH TARGET</span><span id="pct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
   <div class="foot">Example month. Dates and progress are illustrative.</div>
   <div class="end show" id="hook" style="background:#0f1b3d">
-    <div class="eyebrow" style="color:#9db4ff">EVERY SALES PERSON KNOWS THIS</div>
-    <h2 style="font-size:44px">What if this month had only 28 days?</h2>
-    <p>Or 5 bank holidays?<br>Or a sudden strike?</p>
+    <div class="eyebrow" style="color:#9db4ff">SAME TARGET. SAME TEAM.</div>
+    <h2 style="font-size:46px">Month 1: 25 selling days.<br>Month 2: 30 selling days.</h2>
+    <p>Which one did we close 100%?</p>
   </div>
   <div class="end" id="end">
-    <div class="eyebrow" style="color:#cfe0ff">THE TRUTH</div>
-    <h2>The target never needed 30 days. We stretched it.</h2>
-    <p>Short month, holidays, strike: we closed 100%. Easy month: we waited for the last day.</p>
+    <div class="eyebrow" style="color:#cfe0ff">THE ANSWER</div>
+    <h2>Both. 25 days was enough.</h2>
+    <p>The 30th was a habit, not a need.</p>
   </div>
   <div class="end" id="end2">
     <div class="eyebrow" style="color:#cfe0ff">MAKE YOUR OWN CALENDAR</div>
-    <h2 style="font-size:38px">Don’t plan on 30. Plan on your real days.</h2>
-    <p>✔ Count your real working days first.</p>
-    <p>✔ Mark holidays, strikes and buffer days.</p>
-    <p>✔ Fix your closing date before the month starts.</p>
-    <p style="font-size:15px;opacity:.8;margin-top:4px">Work stretches to fill the time you give it.</p>
-    <p style="font-size:16px;opacity:.9">What’s the shortest month you’ve still closed at 100%? 👇</p>
+    <h2 style="font-size:38px">Plan on your real selling days. Not on 30.</h2>
+    <p>✔ Count the days you can really sell.</p>
+    <p>✔ Divide your target by those days.</p>
+    <p>✔ Finish on that plan, not on the last day.</p>
+    <p style="font-size:16px;opacity:.9;margin-top:6px">How many selling days does your month really have? 👇</p>
   </div>
 </div>
 
@@ -91,7 +90,7 @@ function month(y,m){
   for(let i=1;i<=len;i++)h+=`<div class="cell" data-d="${i}"><b>${i}</b><i></i></div>`;
   d.innerHTML=h+"</div>"; return d;
 }
-const M=$("#months"); M.append(month(2027,1),month(2026,8),month(2026,10),month(2027,3));
+const M=$("#months"); M.append(month(2026,8),month(2027,3));
 const blk=i=>M.children[i], cell=(i,d)=>blk(i).querySelector(`[data-d="${d}"]`);
 let run=0;
 function cap(h){const c=$("#cap");c.style.opacity=0;setTimeout(()=>{c.innerHTML=h;c.style.opacity=1},300)}
@@ -109,33 +108,30 @@ async function walk(i,close,blocked,ms,ok){
   for(let d=close+1;d<=30;d++){const x=cell(i,d); if(x)x.classList.add("extra");}
   return true;
 }
-function reset(){ $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=1; $("#lbl").textContent="day"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%"; }
-function done(c){ $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the "+c+"th","#12a150"); }
+function reset(){ $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=0; $("#lbl").textContent="selling days"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%"; }
 function go(i){ M.style.transition="transform 1s cubic-bezier(.65,0,.25,1)"; M.style.transform=`translateY(${-430*i}px)`; }
+async function sell(i,total,hol,ms,ok){
+  let c=0;
+  for(let d=1;d<=30;d++){ if(hol.includes(d))continue; c++; cell(i,d).className="cell keep"; $("#n").textContent=c; setPct(c/total*100); await sleep(ms); if(!ok())return false; }
+  $("#n").style.color="var(--green)"; chip("100% closed","#12a150"); return true;
+}
 async function play(){
   const me=++run, ok=()=>me===run;
   document.querySelectorAll(".cell[data-d]").forEach(c=>{c.className="cell";c.style.opacity="";c.querySelector("i").textContent=""});
   $("#end").classList.remove("show"); $("#end2").classList.remove("show"); $("#hook").classList.add("show"); reset();
   M.style.transition="none"; M.style.transform="translateY(0)";
-  cap("Every month, we <em>bind ourselves</em> to the 30th."); await sleep(3600); if(!ok())return;
+  cap("<em>Month 1:</em> 5 bank holidays."); await sleep(3600); if(!ok())return;
   $("#hook").classList.remove("show"); await sleep(700); if(!ok())return;
-  // 1: 28-day month
-  cap("<em>28 days.</em> Short month."); chip("28-day month","#6b7694"); await sleep(1200); if(!ok())return;
-  if(!await walk(0,24,[],32,ok))return; done(24); cap("<mark>Closed 100%.</mark>"); await sleep(1500); if(!ok())return;
-  // 2: 5 bank holidays
-  reset(); go(1); cap("<em>5 bank holidays.</em>"); await sleep(1300); if(!ok())return;
-  chip("5 bank holidays","#f5a524"); const hol=[7,10,15,17,21];
-  for(const d of hol){cell(1,d).classList.add("hol");await sleep(150)}
-  if(!await walk(1,27,hol,32,ok))return; done(27); cap("<mark>Closed 100%.</mark>"); await sleep(1500); if(!ok())return;
-  // 3: contingency
-  reset(); go(2); cap("A sudden <em>contingency.</em> Bank strike in the last week."); await sleep(1500); if(!ok())return;
-  chip("Bank strike","#e5383b"); for(const d of [26,27,28,29,30]){cell(2,d).classList.add("strike");await sleep(150)}
-  if(!await walk(2,25,[],32,ok))return; done(25); cap("<mark>Closed 100%.</mark>"); await sleep(1500); if(!ok())return;
-  // 4: normal month
-  reset(); go(3); cap("A normal month. No holidays. No strike."); await sleep(1500); if(!ok())return;
-  cap("And we <em>stretch it to the 30th.</em>"); if(!await walk(3,30,[],62,ok))return; done(30); await sleep(1700); if(!ok())return;
-  $("#end").classList.add("show"); await sleep(3600); if(!ok())return;
-  $("#end").classList.remove("show"); $("#end2").classList.add("show"); await sleep(6200);
+  const hol=[7,10,15,17,21]; chip("5 bank holidays","#f5a524");
+  for(const d of hol){cell(0,d).classList.add("hol");await sleep(170)}
+  cap("Only <mark>25 selling days.</mark>"); await sleep(1100); if(!ok())return;
+  if(!await sell(0,25,hol,60,ok))return;
+  cap("Target done. <mark>100%.</mark>"); await sleep(1800); if(!ok())return;
+  reset(); go(1); cap("<em>Month 2:</em> a normal month. <mark>30 selling days.</mark>"); await sleep(1500); if(!ok())return;
+  if(!await sell(1,30,[],50,ok))return;
+  cap("Also 100%. But we used <em>every single day.</em>"); await sleep(2300); if(!ok())return;
+  $("#end").classList.add("show"); await sleep(3000); if(!ok())return;
+  $("#end").classList.remove("show"); $("#end2").classList.add("show"); await sleep(5800);
   window.__done=true;
 }
 document.addEventListener("click",()=>play());

@@ -58,13 +58,24 @@ html,body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Seg
   <div class="cap" id="cap"></div>
   <div class="bar"><div class="l"><span>MONTH TARGET</span><span id="pct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
   <div class="foot">Example month. Dates and progress are illustrative.</div>
+  <div class="end show" id="hook" style="background:#0f1b3d">
+    <div class="eyebrow" style="color:#9db4ff">HAVE YOU EVER…</div>
+    <h2 style="font-size:40px">Finished a target faster only because something forced you to?</h2>
+    <p>A gazelle doesn’t run fast by choice.<br><b>The lion decides the speed.</b></p>
+  </div>
   <div class="end" id="end">
-    <div class="eyebrow" style="color:#cfe0ff">THE LEARNING</div>
-    <h2>Your deadline is a choice. Pick the 25th.</h2>
+    <div class="eyebrow" style="color:#cfe0ff">THE TRUTH</div>
+    <h2>You never needed 30 days. You needed a lion.</h2>
+    <p>Gazelles run because they have to. You can run on purpose.</p>
+  </div>
+  <div class="end" id="end2">
+    <div class="eyebrow" style="color:#cfe0ff">CREATE YOUR OWN LION</div>
+    <h2 style="font-size:38px">Set your own deadline. Pick the 25th.</h2>
     <p>✔ Set your finish line 5 days early.</p>
     <p>✔ Divide your target by those 25 days.</p>
     <p>✔ Use the last 5 days as buffer, not as the plan.</p>
-    <p style="font-size:16px;opacity:.8;margin-top:6px">You’ve done it under pressure. Do it on purpose. 👇 What’s the earliest you’ve closed a month?</p>
+    <p style="font-size:15px;opacity:.8;margin-top:4px">Parkinson’s Law: work expands to fill the time you give it.</p>
+    <p style="font-size:16px;opacity:.9">What’s the earliest you’ve ever closed a month? 👇</p>
   </div>
 </div>
 
@@ -101,12 +112,15 @@ async function walk(i,close,blocked,ms,ok){
 async function play(){
   const me=++run, ok=()=>me===run;
   document.querySelectorAll(".cell[data-d]").forEach(c=>{c.className="cell";c.style.opacity="";c.querySelector("i").textContent=""});
-  $("#chips").innerHTML=""; $("#end").classList.remove("show"); $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
+  $("#chips").innerHTML=""; $("#end").classList.remove("show"); $("#end2").classList.remove("show"); $("#hook").classList.add("show");
+  $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
   $("#n").textContent=1; $("#n").style.color=""; $("#lbl").textContent="day"; M.style.transition="none"; M.style.transform="translateY(0)";
-  cap("Most months, we close on the <em>30th.</em>"); await sleep(1300); if(!ok())return;
+  cap("Most months, we close on the <em>30th.</em>");
+  await sleep(4200); if(!ok())return;
+  $("#hook").classList.remove("show"); await sleep(900); if(!ok())return;
   if(!await walk(0,30,[],38,ok))return;
   $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 30th","#12a150");
-  await sleep(1300); if(!ok())return;
+  await sleep(1200); if(!ok())return;
   $("#chips").innerHTML=""; $("#n").style.color=""; $("#n").textContent=1; $("#lbl").textContent="day"; $("#fill").style.transition="none"; $("#fill").style.width="0"; $("#pct").textContent="0%";
   M.style.transition="transform 1.1s cubic-bezier(.65,0,.25,1)"; M.style.transform="translateY(-430px)";
   cap("Then a month where a <em>bank strike</em> hits the last 5 days."); await sleep(1500); if(!ok())return;
@@ -115,9 +129,9 @@ async function play(){
   await sleep(300);
   if(!await walk(1,25,[],42,ok))return;
   $("#n").style.color="var(--green)"; $("#lbl").textContent="month closed"; chip("Closed on the 25th","#12a150");
-  cap("<mark>Closed on the 25th.</mark> Before the strike."); await sleep(2300); if(!ok())return;
-  cap("We were never short of days. We were <mark>bound by 30.</mark>"); await sleep(2700); if(!ok())return;
-  $("#end").classList.add("show"); await sleep(7000);
+  cap("<mark>Closed on the 25th.</mark> The lion was the strike."); await sleep(2700); if(!ok())return;
+  $("#end").classList.add("show"); await sleep(3800); if(!ok())return;
+  $("#end").classList.remove("show"); $("#end2").classList.add("show"); await sleep(6500);
   window.__done=true;
 }
 document.addEventListener("click",()=>play());
